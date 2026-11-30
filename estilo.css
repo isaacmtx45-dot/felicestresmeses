@@ -87,7 +87,8 @@ input::placeholder { color: rgba(255,255,255,.35); letter-spacing: .08em; }
 
 /* gráficas de barras */
 .graf { display: flex; align-items: flex-end; gap: 3px; height: 150px; }
-.graf.anchas { gap: 18px; height: 170px; padding: 0 12%; }
+/* relleno en px, no en %: el % se mide sobre el ancho del PADRE (toda la pantalla en el PC) y aplastaba las barras */
+.graf.anchas { gap: 18px; height: 170px; padding: 0 40px; }
 .graf i {
   flex: 1; height: 100%; border-radius: 4px 4px 0 0; background: rgba(255,255,255,.35);
   transform-origin: bottom; transform: scaleY(var(--h));
@@ -96,7 +97,7 @@ input::placeholder { color: rgba(255,255,255,.35); letter-spacing: .08em; }
 .graf i.top { background: #fff; }
 @keyframes crece { from { transform: scaleY(0); } }
 .ejes { display: flex; gap: 3px; font-size: 12px; opacity: .75; margin-top: -8px; }
-.ejes.anchas { gap: 18px; padding: 0 12%; font-size: 14px; white-space: pre-line; line-height: 1.3; }
+.ejes.anchas { gap: 18px; padding: 0 40px; font-size: 14px; white-space: pre-line; line-height: 1.3; }
 .ejes span { flex: 1; text-align: center; }
 .ejes:not(.anchas) span { text-align: left; white-space: nowrap; overflow: visible; }
 
