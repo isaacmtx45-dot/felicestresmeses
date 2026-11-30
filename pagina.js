@@ -202,34 +202,58 @@
   }
 
   // ---------- frases de ella que flotan de fondo (la carta del cierre) ----------
-  // Una cada ~2,6 s en un lugar distinto: aparece, sube despacio y se desvanece (animación de un solo tiro, CSS).
+  // Una cada ~1,7 s (la primera casi enseguida): aparece, sube despacio y se desvanece en 6,5 s (CSS, un solo tiro).
+  // Así conviven hasta 4: el lugar no va por turno fijo, se prueba desde el que toca y se usa el primero que no pise
+  // a ninguna de las que siguen en pantalla ni al texto de la carta (en 412 px las de izquierda y derecha de la misma
+  // franja se cruzan: por eso hay una 2.ª fila, a ~18 %, que se usa donde cabe y se salta donde la carta la tapa).
   // [x %, y %, 1 = desde la derecha, 1 = desde abajo]: solo en la franja de arriba y la de abajo (la carta va al centro)
-  const LUGARES = [[6, 6, 0, 0], [6, 3, 1, 1], [8, 10, 1, 0], [5, 6, 0, 1], [10, 4, 1, 0], [8, 2, 0, 1]];
-  let reloj = 0;
-  function susurro(f, it, k) { // it = {r: 'Tú, en septiembre:', t: 'la frase'}
-    const [x, y, der, abajo] = LUGARES[k % LUGARES.length];
+  const LUGARES = [[6, 6, 0, 0], [6, 3, 1, 1], [8, 19, 1, 0], [5, 17, 0, 1], [10, 4, 1, 0],
+    [8, 2, 0, 1], [6, 18, 0, 0], [7, 16, 1, 1], [8, 10, 1, 0], [5, 6, 0, 1]];
+  const PRIMERA = 200, CADA = 1700;
+  let reloj = 0, arranque = 0;
+  // lo que ocupa una frase en toda su vida, sin la animación: sube 26 px y arranca 14 px más abajo; 8 px de aire
+  const caja = (e) => ({ x0: e.offsetLeft - 8, x1: e.offsetLeft + e.offsetWidth + 8, y0: e.offsetTop - 26 - 8, y1: e.offsetTop + e.offsetHeight + 14 + 8 });
+  const pisa = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  function susurro(f, it, k, libre) { // it = {r: 'Tú, en septiembre:', t: 'la frase'}; libre: buscar lugar sin pisar
     const e = document.createElement('p');
     e.className = 'susurro';
-    e.style[der ? 'right' : 'left'] = x + '%'; e.style[abajo ? 'bottom' : 'top'] = y + '%';
     const b = document.createElement('b'); b.textContent = it.r + ' ';
     e.append(b, document.createTextNode(it.t));
-    e.addEventListener('animationend', () => e.remove());
+    const otras = [];
+    if (libre) {
+      const fr = f.getBoundingClientRect();
+      for (const x of f.children) otras.push(caja(x));
+      for (const x of f.parentElement.children) { // el texto de la carta (todo lo de la pantalla menos el fondo)
+        if (x === f || !x.offsetHeight) continue;
+        const r = x.getBoundingClientRect();
+        otras.push({ x0: r.left - fr.left, x1: r.right - fr.left, y0: r.top - fr.top, y1: r.bottom - fr.top });
+      }
+    }
     f.appendChild(e);
+    for (let j = 0; j < LUGARES.length; j++) {
+      const [x, y, der, abajo] = LUGARES[(k + j) % LUGARES.length];
+      e.style.left = e.style.right = e.style.top = e.style.bottom = '';
+      e.style[der ? 'right' : 'left'] = x + '%'; e.style[abajo ? 'bottom' : 'top'] = y + '%';
+      if (!libre) break;
+      const c = caja(e);
+      if (!otras.some((o) => pisa(c, o))) { e.addEventListener('animationend', () => e.remove()); return e; }
+    }
+    if (libre) { e.remove(); return null; } // todo ocupado: esta vez no sale ninguna (la frase espera su turno)
     return e;
   }
   function fondo(s) {
-    clearInterval(reloj); reloj = 0;
+    clearInterval(reloj); clearTimeout(arranque); reloj = 0;
     document.querySelectorAll('.fondo').forEach((f) => f.replaceChildren());
     const f = s.querySelector('.fondo'); if (!f) return;
     const F = s.__fondo;
     if (reducido || document.body.classList.contains('sin-anim')) { // quieto: las dos primeras, apenas visibles
-      F.slice(0, 2).forEach((it, k) => susurro(f, it, k * 3).classList.add('quieto'));
+      F.slice(0, 2).forEach((it, k) => susurro(f, it, k * 5).classList.add('quieto'));
       return;
     }
     let k = 0;
-    const otra = () => { if (s.classList.contains('activa')) susurro(f, F[k % F.length], k++); };
-    setTimeout(otra, 600);
-    reloj = setInterval(otra, 2600);
+    const otra = () => { if (s.classList.contains('activa') && susurro(f, F[k % F.length], k, true)) k++; };
+    arranque = setTimeout(otra, PRIMERA);
+    reloj = setInterval(otra, CADA);
   }
 
   function mostrar(n) {
