@@ -66,6 +66,23 @@ input::placeholder { color: rgba(255,255,255,.35); letter-spacing: .08em; }
 .pista { font-size: 14px; opacity: .7; white-space: pre-line; line-height: 1.6; }
 .linea { font-size: clamp(21px, 6vw, 30px); line-height: 1.35; }
 .linea:first-child { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+
+/* frases de ella que flotan detrás de la carta: tenues, sin tocar la lectura, sin recibir toques */
+.con-fondo > :not(.fondo) { position: relative; z-index: 1; }
+.con-fondo > .linea { text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+.p > .fondo { position: absolute; inset: 0; max-width: none; width: auto; overflow: hidden; pointer-events: none; z-index: 0; }
+.susurro {
+  position: absolute; max-width: min(66%, 420px); font-family: Georgia, "Times New Roman", serif; font-style: italic;
+  font-size: clamp(14px, 3.8vw, 19px); line-height: 1.35; text-align: left; color: #ffe3f1; opacity: 0;
+  animation: susurra 8.5s ease-in-out forwards;
+}
+.susurro b { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-style: normal; font-weight: 700; color: #ffb3d9; }
+.susurro.quieto { animation: none; opacity: .3; }
+@keyframes susurra {
+  0% { opacity: 0; transform: translateY(14px) scale(.97); }
+  25%, 62% { opacity: .42; }
+  100% { opacity: 0; transform: translateY(-26px) scale(1); }
+}
 .p > img.foto {
   width: auto; max-width: 100%; max-height: 44vh; max-height: 44dvh; object-fit: contain;
   border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35);

@@ -86,6 +86,11 @@
       p.lineas.forEach((l) => pieza(s, 'p', 'linea', l));
       if (p.nota) pieza(s, 'p', 'nota', p.nota);
       if (p.boton) pieza(s, 'button', 'sigue', p.boton).addEventListener('click', () => mostrar(idx + 1));
+      if (p.fondo && p.fondo.length) {
+        const f = document.createElement('div');
+        f.className = 'fondo'; f.setAttribute('aria-hidden', 'true');
+        s.appendChild(f); s.classList.add('con-fondo'); s.__fondo = p.fondo;
+      }
     },
     adivina(s, p) {
       pieza(s, 'p', 'sub', p.pregunta);
@@ -196,6 +201,37 @@
     });
   }
 
+  // ---------- frases de ella que flotan de fondo (la carta del cierre) ----------
+  // Una cada ~2,6 s en un lugar distinto: aparece, sube despacio y se desvanece (animación de un solo tiro, CSS).
+  // [x %, y %, 1 = desde la derecha, 1 = desde abajo]: solo en la franja de arriba y la de abajo (la carta va al centro)
+  const LUGARES = [[6, 6, 0, 0], [6, 3, 1, 1], [8, 10, 1, 0], [5, 6, 0, 1], [10, 4, 1, 0], [8, 2, 0, 1]];
+  let reloj = 0;
+  function susurro(f, it, k) { // it = {r: 'Tú, en septiembre:', t: 'la frase'}
+    const [x, y, der, abajo] = LUGARES[k % LUGARES.length];
+    const e = document.createElement('p');
+    e.className = 'susurro';
+    e.style[der ? 'right' : 'left'] = x + '%'; e.style[abajo ? 'bottom' : 'top'] = y + '%';
+    const b = document.createElement('b'); b.textContent = it.r + ' ';
+    e.append(b, document.createTextNode(it.t));
+    e.addEventListener('animationend', () => e.remove());
+    f.appendChild(e);
+    return e;
+  }
+  function fondo(s) {
+    clearInterval(reloj); reloj = 0;
+    document.querySelectorAll('.fondo').forEach((f) => f.replaceChildren());
+    const f = s.querySelector('.fondo'); if (!f) return;
+    const F = s.__fondo;
+    if (reducido || document.body.classList.contains('sin-anim')) { // quieto: las dos primeras, apenas visibles
+      F.slice(0, 2).forEach((it, k) => susurro(f, it, k * 3).classList.add('quieto'));
+      return;
+    }
+    let k = 0;
+    const otra = () => { if (s.classList.contains('activa')) susurro(f, F[k % F.length], k++); };
+    setTimeout(otra, 600);
+    reloj = setInterval(otra, 2600);
+  }
+
   function mostrar(n) {
     if (n < 0 || n >= nodos.length) return;
     nodos[idx].classList.remove('activa');
@@ -205,6 +241,7 @@
     s.classList.add('activa');
     [...barras.children].forEach((b, k) => { b.className = k < idx ? 'hecha' : (k === idx ? 'ahora' : ''); });
     contar(s);
+    fondo(s);
   }
 
   // tocar a la izquierda (30 %) vuelve; en el resto, avanza. Botones, enlaces y la lista de vales no cuentan.
