@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d0f38">
+<meta name="robots" content="noindex">
+<title>felices tres meses 🌸</title>
+<meta property="og:title" content="felices tres meses 🌸">
+<meta property="og:description" content="para Sara">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="entrada" class="entrada">
+  <form id="formClave" novalidate autocomplete="off">
+    <p class="flor" aria-hidden="true">🌸</p>
+    <h1>para Sara</h1>
+    <label for="clave">la clave de siempre:<br><strong>el día de la confesión</strong></label>
+    <input id="clave" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="ddmmaaaa" maxlength="14">
+    <p class="ayuda">solo números · día, mes y año</p>
+    <button type="submit" id="abrir">abrir</button>
+    <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
+  </form>
+</main>
+<section id="historias" class="historias" hidden>
+  <div class="barras" id="barras"></div>
+  <div class="escenario" id="escenario"></div>
+</section>
+<script src="pagina.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# LISTA BLANCA: solo sube la página y lo cifrado. Todo lo demás (privado/, herramientas/, CLAUDE.md, docs/, QR) nunca.
+*
+!.gitignore
+!index.html
+!estilo.css
+!pagina.js
+!datos/
+!datos/h.bin
